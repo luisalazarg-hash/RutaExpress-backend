@@ -10,10 +10,14 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -59,6 +63,17 @@ public class UsuarioController {
         return usuarioService.crearUsuario(request);
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize(
+        "@autorizacionService.tieneRol(authentication, T(com.rutaexpress.ms_auth.model.Rol).ADMIN)"
+    )
+    public UsuarioResponse actualizarDatos(
+            @PathVariable Long id,
+            @Valid @RequestBody ActualizarDatosUsuarioRequest request
+    ) {
+        return usuarioService.actualizarDatos(id, request.nombre(), request.email());
+    }
+
     @PatchMapping("/{id}/estado")
     @PreAuthorize(
         "@autorizacionService.tieneRol(authentication, T(com.rutaexpress.ms_auth.model.Rol).ADMIN)"
@@ -89,5 +104,15 @@ public class UsuarioController {
                 request.empresaId()
         );
     }
+
+    public record ActualizarDatosUsuarioRequest(
+            @NotBlank(message = "El nombre es obligatorio")
+            @Size(max = 150)
+            String nombre,
+            @NotBlank(message = "El correo es obligatorio")
+            @Email(message = "El correo no tiene un formato válido")
+            @Size(max = 255)
+            String email
+    ) {}
 
 }

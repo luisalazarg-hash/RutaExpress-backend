@@ -28,6 +28,16 @@ public class EnvioService {
     public List<Envio> listarPorEstado(EstadoEnvio estado) { return repository.findByEstado(estado); }
     public Envio obtener(UUID id) { return repository.findById(id).orElseThrow(); }
 
+    public Envio actualizarDetalles(UUID id, UUID productoId, String destinatario,
+                                    String direccionOrigen, String direccionDestino) {
+        Envio envio = obtener(id);
+        envio.setProductoId(productoId);
+        envio.setDestinatario(destinatario);
+        envio.setDireccionOrigen(direccionOrigen);
+        envio.setDireccionDestino(direccionDestino);
+        return repository.save(envio);
+    }
+
     @Transactional
     public Envio cambiarEstado(UUID id, EstadoEnvio estado) {
         Envio envio = obtener(id);

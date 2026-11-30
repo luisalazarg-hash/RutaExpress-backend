@@ -146,6 +146,36 @@ public class UsuarioService {
         return convertirAResponse(guardado);
     }
 
+    @Transactional
+    public UsuarioResponse actualizarDatos(Long id, String nombre, String email) {
+        String nombreNormalizado = nombre == null ? "" : nombre.trim();
+        String emailNormalizado = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+
+        if (nombreNormalizado.isBlank() || nombreNormalizado.length() > 150) {
+            throw new IllegalArgumentException(
+                    "El nombre es obligatorio y no puede superar 150 caracteres"
+            );
+        }
+
+        if (emailNormalizado.isBlank() || emailNormalizado.length() > 255) {
+            throw new IllegalArgumentException(
+                    "El correo es obligatorio y no puede superar 255 caracteres"
+            );
+        }
+
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("No existe un usuario con ID: " + id));
+
+        if (!usuario.getEmail().equalsIgnoreCase(emailNormalizado)
+                && usuarioRepository.existsByEmail(emailNormalizado)) {
+            throw new IllegalArgumentException("Ya existe un usuario registrado con ese correo");
+        }
+
+        usuario.setNombre(nombreNormalizado);
+        usuario.setEmail(emailNormalizado);
+        return convertirAResponse(usuarioRepository.save(usuario));
+    }
+
     @Transactional(readOnly = true)
     public List<UsuarioResponse> listarUsuarios() {
         return usuarioRepository

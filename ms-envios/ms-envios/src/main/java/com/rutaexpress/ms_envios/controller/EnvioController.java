@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 @RequestMapping("/api/shipments")
@@ -51,6 +52,22 @@ public class EnvioController {
                 request.destinationAddress());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ShipmentResponse.from(service.guardar(envio)));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ShipmentResponse> actualizar(
+            @PathVariable UUID id,
+            @RequestBody CreateShipmentRequest request) {
+        try {
+            return ResponseEntity.ok(ShipmentResponse.from(service.actualizarDetalles(
+                    id,
+                    request.productId(),
+                    request.recipientName(),
+                    request.originAddress(),
+                    request.destinationAddress())));
+        } catch (java.util.NoSuchElementException exception) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @PatchMapping("/{id}/status")
