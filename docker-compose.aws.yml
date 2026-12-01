@@ -1,0 +1,23 @@
+services:
+  zookeeper:
+    profiles:
+      - local-kafka
+
+  kafka:
+    profiles:
+      - local-kafka
+
+  shipments:
+    depends_on: !override
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  audit:
+    depends_on: !override
+      postgres:
+        condition: service_healthy
+
+  kafka-admin:
+    depends_on: !reset {}
