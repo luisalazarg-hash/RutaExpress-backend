@@ -25,10 +25,15 @@ spring:
 app:
   rabbitmq:
     exchange: ${RABBITMQ_EXCHANGE:cmd.topic}
+    topic-exchange: ${RABBITMQ_TOPIC_EXCHANGE:cmd.topic}
+    direct-exchange: ${RABBITMQ_DIRECT_EXCHANGE:cmd.direct}
     routing-key:
       created: ${RABBITMQ_ROUTING_KEY_CREATED:shipment.created}
       status-changed: ${RABBITMQ_ROUTING_KEY_STATUS_CHANGED:shipment.status.changed}
       detail: ${RABBITMQ_ROUTING_KEY_DETAIL:shipment.detail.generated}
+      email: ${RABBITMQ_ROUTING_KEY_EMAIL:email.send}
+      warehouse: ${RABBITMQ_ROUTING_KEY_WAREHOUSE:warehouse.ticket}
+      label: ${RABBITMQ_ROUTING_KEY_LABEL:label.gen}
 management:
   endpoints:
     web:

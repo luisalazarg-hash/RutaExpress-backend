@@ -1,42 +1,51 @@
 server:
   port: ${SERVER_PORT:8083}
+
 spring:
   application:
     name: ms-notificaciones
   datasource:
-    url: ${SUPABASE_DB_URL:jdbc:h2:mem:rutaexpress-notificaciones;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
-    username: ${SUPABASE_DB_USERNAME:sa}
-    password: ${SUPABASE_DB_PASSWORD:}
-    driver-class-name: ${SUPABASE_DB_DRIVER_CLASS_NAME:org.h2.Driver}
+    url: ${SUPABASE_DB_URL:jdbc:postgresql://postgres:5432/notifications_db}
+    username: ${SUPABASE_DB_USERNAME:rutaexpress}
+    password: ${SUPABASE_DB_PASSWORD:rutaexpress_local}
+    driver-class-name: ${SUPABASE_DB_DRIVER_CLASS_NAME:org.postgresql.Driver}
   jpa:
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:update}
-    open-in-view: false
     properties:
       hibernate:
-        dialect: ${HIBERNATE_DIALECT:org.hibernate.dialect.H2Dialect}
+        dialect: ${HIBERNATE_DIALECT:org.hibernate.dialect.PostgreSQLDialect}
   rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
+    host: ${RABBITMQ_HOST:rabbitmq}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:rutaexpress}
     password: ${RABBITMQ_PASSWORD:rutaexpress}
     listener:
       simple:
         acknowledge-mode: manual
+        default-requeue-rejected: false
         prefetch: ${RABBITMQ_PREFETCH:10}
-        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:false}
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:true}
+        retry:
+          enabled: true
+          initial-interval: 2000ms
+          max-attempts: 3
+          multiplier: 2.0
+
 app:
   rabbitmq:
     exchange: ${RABBITMQ_EXCHANGE:cmd.topic}
+    topic-exchange: ${RABBITMQ_TOPIC_EXCHANGE:cmd.topic}
+    direct-exchange: ${RABBITMQ_DIRECT_EXCHANGE:cmd.direct}
     dead-letter-exchange: ${RABBITMQ_DLX_EXCHANGE:cmd.dead.dlx}
     queues:
-      created: ${RABBITMQ_CREATED_QUEUE:shipment.created.queue}
-      status: ${RABBITMQ_STATUS_QUEUE:shipment.status.changed.queue}
-      detail: ${RABBITMQ_DETAIL_QUEUE:shipment.detail.queue}
-    routing-key:
-      created: ${RABBITMQ_ROUTING_KEY_CREATED:shipment.created}
-      status: ${RABBITMQ_ROUTING_KEY_STATUS:shipment.status.changed}
-      detail: ${RABBITMQ_ROUTING_KEY_DETAIL:shipment.detail.generated}
+      email: ${RABBITMQ_EMAIL_QUEUE:q.cmd.email}
+      warehouse: ${RABBITMQ_WAREHOUSE_QUEUE:q.cmd.warehouse}
+      label: ${RABBITMQ_LABEL_QUEUE:q.cmd.label}
+      created: ${RABBITMQ_CREATED_QUEUE:q.cmd.email}
+      status: ${RABBITMQ_STATUS_QUEUE:q.cmd.warehouse}
+      detail: ${RABBITMQ_DETAIL_QUEUE:q.cmd.label}
+
 management:
   endpoints:
     web:

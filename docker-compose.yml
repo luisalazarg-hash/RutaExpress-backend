@@ -71,8 +71,8 @@ services:
       AUTH_DB_URL: ${AUTH_DB_URL}
       AUTH_DB_USERNAME: ${AUTH_DB_USERNAME}
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
-      AUTH_AZURE_TENANT_ID: ${AUTH_AZURE_TENANT_ID:-common}
-      AUTH_AZURE_API_CLIENT_ID: ${AUTH_AZURE_API_CLIENT_ID:-local-placeholder}
+      AUTH_AZURE_TENANT_ID: ${AUTH_AZURE_TENANT_ID:-1688db59-391c-4dfa-ab90-a583e5576358}
+      AUTH_AZURE_API_CLIENT_ID: ${AUTH_AZURE_API_CLIENT_ID:-da6d1bfd-6a07-4f5f-a6f3-85ebb2785519}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
     restart: unless-stopped
 
@@ -86,16 +86,21 @@ services:
       ENVIOS_DB_URL: ${ENVIOS_DB_URL:-jdbc:postgresql://postgres:5432/shipments_db}
       ENVIOS_DB_USERNAME: ${ENVIOS_DB_USERNAME:-${POSTGRES_USER:-rutaexpress}}
       ENVIOS_DB_PASSWORD: ${ENVIOS_DB_PASSWORD:-${POSTGRES_PASSWORD:-rutaexpress_local}}
-      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-}
+      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-https://login.microsoftonline.com/1688db59-391c-4dfa-ab90-a583e5576358/v2.0}
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-rutaexpress}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-rutaexpress}
       RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-rutaexpress}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-rutaexpress}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cmd.topic}
-      RABBITMQ_ROUTING_KEY_CREATED: ${RABBITMQ_ROUTING_KEY_CREATED:-shipment.created}
-      RABBITMQ_ROUTING_KEY_STATUS_CHANGED: ${RABBITMQ_ROUTING_KEY_STATUS_CHANGED:-shipment.status.changed}
-      RABBITMQ_ROUTING_KEY_DETAIL: ${RABBITMQ_ROUTING_KEY_DETAIL:-shipment.detail.generated}
+      RABBITMQ_DIRECT_EXCHANGE: ${RABBITMQ_DIRECT_EXCHANGE:-cmd.direct}
+      RABBITMQ_ROUTING_KEY_EMAIL: ${RABBITMQ_ROUTING_KEY_EMAIL:-email.send}
+      RABBITMQ_ROUTING_KEY_WAREHOUSE: ${RABBITMQ_ROUTING_KEY_WAREHOUSE:-warehouse.ticket}
+      RABBITMQ_ROUTING_KEY_LABEL: ${RABBITMQ_ROUTING_KEY_LABEL:-label.gen}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
     depends_on:
       postgres:
@@ -116,7 +121,7 @@ services:
       CATALOGO_DB_URL: ${CATALOGO_DB_URL:-jdbc:postgresql://postgres:5432/catalog_db}
       CATALOGO_DB_USERNAME: ${CATALOGO_DB_USERNAME:-${POSTGRES_USER:-rutaexpress}}
       CATALOGO_DB_PASSWORD: ${CATALOGO_DB_PASSWORD:-${POSTGRES_PASSWORD:-rutaexpress_local}}
-      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-}
+      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-https://login.microsoftonline.com/1688db59-391c-4dfa-ab90-a583e5576358/v2.0}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
     depends_on:
       postgres:
@@ -130,14 +135,26 @@ services:
       args:
         MODULE_PATH: ms-notificaciones/ms-notificaciones
     environment:
+      SERVER_PORT: 8083
       SUPABASE_DB_URL: ${SUPABASE_DB_URL:-jdbc:postgresql://postgres:5432/notifications_db}
       SUPABASE_DB_USERNAME: ${SUPABASE_DB_USERNAME:-${POSTGRES_USER:-rutaexpress}}
       SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:-${POSTGRES_PASSWORD:-rutaexpress_local}}
       SUPABASE_DB_DRIVER_CLASS_NAME: ${SUPABASE_DB_DRIVER_CLASS_NAME:-org.postgresql.Driver}
       HIBERNATE_DIALECT: ${HIBERNATE_DIALECT:-org.hibernate.dialect.PostgreSQLDialect}
+      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-rutaexpress}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-rutaexpress}
       RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-rutaexpress}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-rutaexpress}
+      RABBITMQ_TOPIC_EXCHANGE: ${RABBITMQ_TOPIC_EXCHANGE:-cmd.topic}
+      RABBITMQ_DIRECT_EXCHANGE: ${RABBITMQ_DIRECT_EXCHANGE:-cmd.direct}
+      RABBITMQ_DLX_EXCHANGE: ${RABBITMQ_DLX_EXCHANGE:-cmd.dead.dlx}
+      RABBITMQ_EMAIL_QUEUE: ${RABBITMQ_EMAIL_QUEUE:-q.cmd.email}
+      RABBITMQ_WAREHOUSE_QUEUE: ${RABBITMQ_WAREHOUSE_QUEUE:-q.cmd.warehouse}
+      RABBITMQ_LABEL_QUEUE: ${RABBITMQ_LABEL_QUEUE:-q.cmd.label}
       RABBITMQ_LISTENER_AUTO_STARTUP: "true"
       JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
     depends_on:
@@ -157,7 +174,7 @@ services:
       AUDIT_DB_URL: ${AUDIT_DB_URL:-jdbc:postgresql://postgres:5432/audit_db}
       AUDIT_DB_USERNAME: ${AUDIT_DB_USERNAME:-${POSTGRES_USER:-rutaexpress}}
       AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:-${POSTGRES_PASSWORD:-rutaexpress_local}}
-      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-}
+      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-https://login.microsoftonline.com/1688db59-391c-4dfa-ab90-a583e5576358/v2.0}
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
     depends_on:
@@ -177,7 +194,7 @@ services:
       REPORTES_DB_URL: ${REPORTES_DB_URL:-jdbc:postgresql://postgres:5432/reports_db}
       REPORTES_DB_USERNAME: ${REPORTES_DB_USERNAME:-${POSTGRES_USER:-rutaexpress}}
       REPORTES_DB_PASSWORD: ${REPORTES_DB_PASSWORD:-${POSTGRES_PASSWORD:-rutaexpress_local}}
-      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-}
+      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-https://login.microsoftonline.com/1688db59-391c-4dfa-ab90-a583e5576358/v2.0}
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
       JPA_DDL_AUTO: ${JPA_DDL_AUTO:-update}
     depends_on:
@@ -192,6 +209,7 @@ services:
       args:
         MODULE_PATH: ms-rabbitmq-admin
     environment:
+      SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-rutaexpress}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-rutaexpress}
@@ -220,8 +238,8 @@ services:
     ports:
       - "8080:8080"
     environment:
-      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://q30wvp1r7b.execute-api.us-east-1.amazonaws.com}
+      AZURE_ISSUER_URI: ${AZURE_ISSUER_URI:-https://login.microsoftonline.com/1688db59-391c-4dfa-ab90-a583e5576358/v2.0}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,https://q30wvp1r7b.execute-api.us-east-1.amazonaws.com}
       SERVICES_AUTH_URL: ${SERVICES_AUTH_URL:-http://auth:8088}
       SERVICES_SHIPMENTS_URL: ${SERVICES_SHIPMENTS_URL:-http://shipments:8082}
       SERVICES_CATALOG_URL: ${SERVICES_CATALOG_URL:-http://catalog:8081}
@@ -246,9 +264,9 @@ services:
       context: ../RutaExpress-frontend
       args:
         VITE_API_URL: ${VITE_API_URL:-https://q30wvp1r7b.execute-api.us-east-1.amazonaws.com}
-        VITE_AZURE_CLIENT_ID: ${VITE_AZURE_CLIENT_ID:-}
-        VITE_AZURE_TENANT_ID: ${VITE_AZURE_TENANT_ID:-}
-        VITE_AZURE_API_SCOPE: ${VITE_AZURE_API_SCOPE:-}
+        VITE_AZURE_CLIENT_ID: ${VITE_AZURE_CLIENT_ID:-17645aeb-f69a-4f82-a493-e9c7c66a0224}
+        VITE_AZURE_TENANT_ID: ${VITE_AZURE_TENANT_ID:-1688db59-391c-4dfa-ab90-a583e5576358}
+        VITE_AZURE_API_SCOPE: ${VITE_AZURE_API_SCOPE:-api://da6d1bfd-6a07-4f5f-a6f3-85ebb2785519/access_as_user}
     ports:
       - "5173:80"
     depends_on:
