@@ -17,4 +17,5 @@ public class ReporteService {
     public Reporte guardar(Reporte reporte) { return repository.save(reporte); }
     public List<Reporte> listar() { return repository.findAll(); }
     public Reporte obtener(UUID id) { return repository.findById(id).orElseThrow(); }
+    public void eliminar(UUID id) { repository.delete(obtener(id)); }
 }

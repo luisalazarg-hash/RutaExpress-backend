@@ -64,9 +64,8 @@ public class ProductoController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable UUID id) {
         try {
-            Producto producto = service.obtener(id);
-            producto.setActivo(false);
-            service.guardar(producto);
+            service.obtener(id);
+            service.eliminar(id);
             return ResponseEntity.noContent().build();
         } catch (java.util.NoSuchElementException exception) {
             return ResponseEntity.notFound().build();
