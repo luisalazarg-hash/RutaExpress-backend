@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-@Order(Ordered.LOWEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class ShipmentErrorResponseLoggingFilter extends OncePerRequestFilter {
 
     private static final Logger log =
@@ -30,12 +30,14 @@ public class ShipmentErrorResponseLoggingFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } finally {
-            if (response.getStatus() >= HttpServletResponse.SC_BAD_REQUEST) {
+            if ("PATCH".equals(request.getMethod())
+                    || response.getStatus() >= HttpServletResponse.SC_BAD_REQUEST) {
                 log.warn(
-                        "Shipment HTTP error: method={}, path={}, status={}",
+                        "Shipment HTTP trace: method={}, path={}, status={}, authorizationPresent={}",
                         request.getMethod(),
                         request.getRequestURI(),
-                        response.getStatus());
+                        response.getStatus(),
+                        request.getHeader("Authorization") != null);
             }
         }
     }
