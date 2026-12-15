@@ -120,6 +120,7 @@ class EnvioServiceTest {
         if (incluirOid) {
             builder.claim("oid", actorId);
         }
+        builder.claim("preferred_username", "usuario@rutaexpress.cl");
 
         JwtAuthenticationToken authentication =
                 new JwtAuthenticationToken(
@@ -179,6 +180,7 @@ class EnvioServiceTest {
         assertEquals(shipmentId, event.shipmentId());
         assertEquals(productoId, event.productoId());
         assertEquals(actorId, event.actorId());
+        assertEquals("usuario@rutaexpress.cl", event.actorName());
         assertEquals(traceId, event.traceId());
 
         assertEquals(

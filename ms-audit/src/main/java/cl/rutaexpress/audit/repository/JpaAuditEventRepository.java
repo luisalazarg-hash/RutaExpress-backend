@@ -46,6 +46,7 @@ public class JpaAuditEventRepository
                 event.shipmentId(),
                 event.type(),
                 event.actor(),
+                event.actorName(),
                 event.timestamp(),
                 event.source(),
                 event.traceId(),

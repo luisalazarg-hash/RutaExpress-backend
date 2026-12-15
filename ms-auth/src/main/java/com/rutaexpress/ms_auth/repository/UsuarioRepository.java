@@ -4,6 +4,8 @@ import com.rutaexpress.ms_auth.model.Usuario;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,6 +18,8 @@ public interface UsuarioRepository
             UUID entraOid,
             UUID entraTid
     );
+
+    List<Usuario> findAllByEntraOidIn(Collection<UUID> entraOids);
 
     boolean existsByEmail(String email);
 

@@ -9,6 +9,7 @@ public record AuditEvent(
         UUID shipmentId,
         String type,
         String actor,
+        String actorName,
         Instant timestamp,
         String source,
         String traceId,
@@ -16,6 +17,33 @@ public record AuditEvent(
         String estadoAnterior,
         String estadoNuevo
 ) {
+
+    public AuditEvent(
+            UUID eventId,
+            UUID shipmentId,
+            String type,
+            String actor,
+            Instant timestamp,
+            String source,
+            String traceId,
+            String correlationId,
+            String estadoAnterior,
+            String estadoNuevo
+    ) {
+        this(
+                eventId,
+                shipmentId,
+                type,
+                actor,
+                null,
+                timestamp,
+                source,
+                traceId,
+                correlationId,
+                estadoAnterior,
+                estadoNuevo
+        );
+    }
 
     // Constructor compatible con los registros anteriores.
     public AuditEvent(
@@ -31,6 +59,7 @@ public record AuditEvent(
                 shipmentId,
                 type,
                 actor,
+                null,
                 timestamp,
                 source,
                 null,

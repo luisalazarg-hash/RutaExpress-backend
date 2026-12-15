@@ -19,6 +19,8 @@ public class AuditEventEntity {
     private UUID shipmentId;
     private String type;
     private String actor;
+    @Column(name = "actor_name")
+    private String actorName;
     private Instant timestamp;
     private String source;
 
@@ -43,6 +45,7 @@ public class AuditEventEntity {
         this.shipmentId = event.shipmentId();
         this.type = event.type();
         this.actor = event.actor();
+        this.actorName = event.actorName();
         this.timestamp = event.timestamp();
         this.source = event.source();
 
@@ -59,6 +62,7 @@ public class AuditEventEntity {
                 shipmentId,
                 type,
                 actor,
+                actorName,
                 timestamp,
                 source,
                 traceId,
@@ -82,6 +86,10 @@ public class AuditEventEntity {
 
     public String getActor() {
         return actor;
+    }
+
+    public String getActorName() {
+        return actorName;
     }
 
     public Instant getTimestamp() {

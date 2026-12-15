@@ -50,6 +50,7 @@ public class EnvioService {
     public Envio guardar(Envio envio) {
 
         String actorId = obtenerActorId();
+        String actorName = obtenerActorName(actorId);
         String traceId = obtenerTraceId();
 
         Envio guardado = repository.save(envio);
@@ -60,6 +61,7 @@ public class EnvioService {
                         guardado,
                         null,
                         actorId,
+                        actorName,
                         traceId
                 )
         );
@@ -102,6 +104,7 @@ public class EnvioService {
     public Envio cambiarEstado(UUID id, EstadoEnvio estado) {
 
         String actorId = obtenerActorId();
+        String actorName = obtenerActorName(actorId);
         String traceId = obtenerTraceId();
 
         Envio envio = obtener(id);
@@ -120,6 +123,7 @@ public class EnvioService {
                             actualizado,
                             estadoAnterior,
                             actorId,
+                            actorName,
                             traceId
                     )
             );
@@ -142,6 +146,7 @@ public class EnvioService {
             Envio envio,
             EstadoEnvio estadoAnterior,
             String actorId,
+            String actorName,
             String traceId) {
 
         return new ShipmentEvent(
@@ -158,7 +163,8 @@ public class EnvioService {
                 envio.getEstado().name(),
                 envio.getCreadoEn(),
                 actorId,
-                "ms-envios"
+                "ms-envios",
+                actorName
         );
     }
 
@@ -182,6 +188,27 @@ public class EnvioService {
         throw new AccessDeniedException(
                 "No se pudo identificar al usuario autenticado"
         );
+    }
+
+    private String obtenerActorName(String actorId) {
+        Authentication authentication =
+                SecurityContextHolder.getContext()
+                        .getAuthentication();
+
+        if (authentication instanceof JwtAuthenticationToken jwt
+                && jwt.isAuthenticated()) {
+            String name = jwt.getToken().getClaimAsString("name");
+            if (name != null && !name.isBlank()) {
+                return name;
+            }
+
+            String username = jwt.getToken().getClaimAsString("preferred_username");
+            if (username != null && !username.isBlank()) {
+                return username;
+            }
+        }
+
+        return actorId;
     }
 
     private String obtenerTraceId() {

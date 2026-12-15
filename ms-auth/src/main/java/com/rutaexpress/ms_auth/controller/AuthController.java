@@ -1,12 +1,16 @@
 package com.rutaexpress.ms_auth.controller;
 
+import com.rutaexpress.ms_auth.dto.AuditActorLookupRequest;
+import com.rutaexpress.ms_auth.dto.AuditActorResponse;
 import com.rutaexpress.ms_auth.dto.UsuarioResponse;
 import com.rutaexpress.ms_auth.exception.AccesoDenegadoException;
 import com.rutaexpress.ms_auth.model.Rol;
 import com.rutaexpress.ms_auth.service.UsuarioService;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.jwt.Jwt;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,6 +46,17 @@ public class AuthController {
                 UUID.fromString(tid),
                 rolEntra
         );
+    }
+
+    @PostMapping("/audit-actors")
+    @PreAuthorize(
+            "@autorizacionService.tieneRol(authentication, T(com.rutaexpress.ms_auth.model.Rol).ADMIN) "
+                    + "or @autorizacionService.tieneRol(authentication, T(com.rutaexpress.ms_auth.model.Rol).AUDITOR)"
+    )
+    public List<AuditActorResponse> obtenerIdentidadesAuditoria(
+            @Valid @RequestBody AuditActorLookupRequest request
+    ) {
+        return usuarioService.buscarIdentidadesAuditoria(request.actorIds());
     }
 
     @PostMapping("/vincular")

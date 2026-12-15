@@ -9,6 +9,9 @@ spring:
     username: ${SUPABASE_DB_USERNAME:rutaexpress}
     password: ${SUPABASE_DB_PASSWORD:rutaexpress_local}
     driver-class-name: ${SUPABASE_DB_DRIVER_CLASS_NAME:org.postgresql.Driver}
+    hikari:
+      maximum-pool-size: ${SUPABASE_DB_POOL_MAX_SIZE:2}
+      minimum-idle: ${SUPABASE_DB_POOL_MIN_IDLE:0}
   jpa:
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:update}

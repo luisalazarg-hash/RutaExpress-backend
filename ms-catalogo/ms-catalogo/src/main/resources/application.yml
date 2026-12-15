@@ -9,7 +9,8 @@ spring:
     password: ${CATALOGO_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: ${CATALOGO_DB_POOL_MAX_SIZE:5}
+      maximum-pool-size: ${CATALOGO_DB_POOL_MAX_SIZE:2}
+      minimum-idle: ${CATALOGO_DB_POOL_MIN_IDLE:0}
   config:
     import: optional:file:../../.env[.properties]
   jpa:

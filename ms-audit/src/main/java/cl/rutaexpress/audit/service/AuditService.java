@@ -47,6 +47,7 @@ public class AuditService {
                 event.shipmentId(),
                 event.type(),
                 event.actorId(),
+                event.actorName(),
                 event.timestamp(),
                 event.source(),
                 event.traceId(),

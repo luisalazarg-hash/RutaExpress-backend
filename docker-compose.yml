@@ -266,7 +266,7 @@ services:
     build:
       context: ../RutaExpress-frontend
       args:
-        VITE_API_URL: ${FRONTEND_API_URL:-https://q30wvp1r7b.execute-api.us-east-1.amazonaws.com}
+        VITE_API_URL: ${FRONTEND_API_URL:-}
         VITE_AZURE_CLIENT_ID: ${VITE_AZURE_CLIENT_ID:-17645aeb-f69a-4f82-a493-e9c7c66a0224}
         VITE_AZURE_TENANT_ID: ${VITE_AZURE_TENANT_ID:-1688db59-391c-4dfa-ab90-a583e5576358}
         VITE_AZURE_API_SCOPE: ${VITE_AZURE_API_SCOPE:-api://da6d1bfd-6a07-4f5f-a6f3-85ebb2785519/access_as_user}

@@ -8,6 +8,9 @@ spring:
     username: ${REPORTES_DB_USERNAME}
     password: ${REPORTES_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${REPORTES_DB_POOL_MAX_SIZE:2}
+      minimum-idle: ${REPORTES_DB_POOL_MIN_IDLE:0}
   config:
     import: optional:file:../../.env[.properties]
   kafka:

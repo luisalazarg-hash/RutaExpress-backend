@@ -1,6 +1,7 @@
 package com.rutaexpress.ms_auth.service;
 
 import com.rutaexpress.ms_auth.dto.CrearUsuarioRequest;
+import com.rutaexpress.ms_auth.dto.AuditActorResponse;
 import com.rutaexpress.ms_auth.dto.UsuarioResponse;
 import com.rutaexpress.ms_auth.exception.AccesoDenegadoException;
 import com.rutaexpress.ms_auth.model.Empresa;
@@ -182,6 +183,21 @@ public class UsuarioService {
                 .findAll()
                 .stream()
                 .map(this::convertirAResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AuditActorResponse> buscarIdentidadesAuditoria(
+            List<UUID> actorIds
+    ) {
+        return usuarioRepository
+                .findAllByEntraOidIn(actorIds)
+                .stream()
+                .map(usuario -> new AuditActorResponse(
+                        usuario.getEntraOid(),
+                        usuario.getNombre(),
+                        usuario.getEmail()
+                ))
                 .toList();
     }
 

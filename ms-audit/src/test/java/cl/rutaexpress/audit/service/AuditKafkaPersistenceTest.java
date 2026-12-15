@@ -44,7 +44,8 @@ class AuditKafkaPersistenceTest {
                 "ENTREGADO",
                 Instant.parse("2026-12-01T18:00:00Z"),
                 UUID.randomUUID().toString(),
-                "ms-envios"
+                "ms-envios",
+                "usuario@rutaexpress.cl"
         );
     }
 
@@ -70,6 +71,10 @@ class AuditKafkaPersistenceTest {
                 () -> assertEquals(
                         shipmentEvent.actorId(),
                         result.actor()
+                ),
+                () -> assertEquals(
+                        shipmentEvent.actorName(),
+                        result.actorName()
                 ),
                 () -> assertEquals(
                         shipmentEvent.timestamp(),
