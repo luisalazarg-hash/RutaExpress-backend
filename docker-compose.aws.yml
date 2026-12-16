@@ -7,12 +7,20 @@ services:
     profiles:
       - local-kafka
 
+  rabbitmq:
+    profiles:
+      - local-rabbitmq
+
   shipments:
     depends_on: !override
       postgres:
         condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+
+  notifications:
+    depends_on: !reset {}
+
+  rabbitmq-admin:
+    depends_on: !reset {}
 
   audit:
     depends_on: !override
